@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo Task Card</title>
+    <link rel="stylesheet" href="./src/output.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body class="bg-blue-100 flex items-center justify-center h-screen">
+    <div>
+      <h1 class="text-lg font-medium mb-4">Todos</h1>
+      <article
+        class="flex bg-white p-4 space-x-4 items-start rounded shadow w-full md:w-120"
+        data-testid="test-todo-card"
+      >
+        <label
+          for="checkbox"
+          data-testid="test-todo-complete-label"
+          class="text-xs"
+        >
+          <input
+            data-testid="test-todo-complete-toggle"
+            type="checkbox"
+            class="ml-auto mt-1"
+            id="checkbox"
+          />
+          Mark as completed
+        </label>
+        <div class="space-y-2">
+          <h2 class="font-medium" data-testid="test-todo-title">
+            Hng stage 0 task
+          </h2>
+          <p
+            class="text-gray-600 text-sm border-b border-slate-300 pb-4"
+            data-testid="test-todo-description"
+          >
+            Complete the Hng stage 0 task
+          </p>
+          <span
+            class="bg-blue-300 inline-block px-2 py-1 rounded-2xl text-xs"
+            data-testid="test-todo-priority"
+            >High</span
+          >
+          |
+          <time
+            datetime="2026-04-16"
+            class="text-xs text-slate-500"
+            data-testid="test-todo-due-date"
+            >Due on April 16, 2026</time
+          >--
+          <time
+            class="text-xs text-slate-500"
+            data-testid="test-todo-time-remaining"
+            >Due in 5 days</time
+          >
+          <div data-testid="test-todo-tags" class="space-x-1" role="list">
+            <span>Tags: </span>
+            <span
+              class="bg-gray-400 rounded-full px-1.5 text-xs text-white"
+              data-testid="test-todo-tag-intern"
+              >intern</span
+            >
+            <span
+              class="bg-gray-400 rounded-full px-1.5 text-xs text-white"
+              data-testid="test-todo-tag-hng"
+              >hng</span
+            >
+            <span
+              class="bg-gray-400 rounded-full px-1.5 text-xs text-white"
+              data-testid="test-todo-tag-stage-0"
+              >stage-0</span
+            >
+          </div>
+          <p
+            class="text-yellow-500 font-medium text-xs text-right"
+            data-testid="test-todo-status"
+          >
+            Pending
+          </p>
+        </div>
+        <button
+          class="fa fa-trash"
+          data-testid="test-todo-delete-button"
+          onclick="alert('task deleted successfully')"
+          aria-label="Delete task"
+        ></button>
+        <button
+          class="fa fa-pen"
+          data-testid="test-todo-edit-button"
+          onclick="alert('task edited successfully')"
+          aria-label="Edit task"
+        ></button>
+      </article>
+    </div>
+    <script>
+      let checkbox = document.getElementById("checkbox");
+      let status = document.querySelector('[data-testid="test-todo-status"]');
+      let title = document.querySelector('[data-testid="test-todo-title"]');
+      let timeRemaining = document.querySelector(
+        '[data-testid="test-todo-time-remaining"]'
+      );
+      let dueDate = new Date(
+        document.querySelector('[data-testid="test-todo-due-date"]').getAttribute("datetime")
+      );
+      if (dueDate < new Date()) {
+        timeRemaining.textContent = "overdue by " + Math.ceil((new Date() - dueDate) / (1000 * 60 * 60 * 24)) + " days";
+        timeRemaining.classList.add("text-red-500");
+      } else {
+      timeRemaining.textContent = `Due in ${Math.ceil((dueDate - new Date()) / (1000 * 60 * 60 * 24))} days`;
+      }
+
+      setInterval(() => {
+        if (!checkbox.checked) {
+          let now = new Date();
+          if (dueDate < now) {
+            timeRemaining.textContent = "overdue by " + Math.ceil((now - dueDate) / (1000 * 60 * 60 * 24)) + " days";
+            timeRemaining.classList.add("text-red-500");
+          } else {
+            timeRemaining.textContent = `Due in ${Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24))} days`;
+          }
+        }
+      }, 60000);
+
+      checkbox.addEventListener("click", () => {
+        if (checkbox.checked) {
+          status.textContent = "Done";
+          status.classList.remove("text-yellow-500");
+          status.classList.add("text-green-500");
+          title.classList.add("line-through", "text-gray-500");
+        } else {
+          status.textContent = "Pending";
+          title.classList.remove("line-through", "text-gray-500");
+          status.classList.remove("text-green-500");
+          status.classList.add("text-yellow-500");
+        }
+      });
+    </script>
+  </body>
+</html>
