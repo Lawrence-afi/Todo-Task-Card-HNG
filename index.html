@@ -4,138 +4,533 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Todo Task Card</title>
-    <link rel="stylesheet" href="./src/output.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
     />
+    <style>
+      /* Priority left-border accent */
+      #task { border-left: 4px solid transparent; transition: border-color 0.2s; }
+      #task.priority-high  { border-left-color: #ef4444; }
+      #task.priority-medium{ border-left-color: #f59e0b; }
+      #task.priority-low   { border-left-color: #22c55e; }
+
+      /* Overdue flash */
+      #task.overdue { background-color: #fff5f5; }
+
+      /* Done muted state */
+      #task.done-state { opacity: 0.75; }
+    </style>
   </head>
-  <body class="bg-blue-100 flex items-center justify-center h-screen">
-    <div class="shrink-0 grow-0 ">
-      <h1 class="text-lg font-medium mb-4">Todos</h1>
+
+  <body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-[480px]">
+      <h1 class="text-xl font-semibold mb-4 text-slate-700">My Tasks</h1>
+
+      <!-- ───── TASK CARD ───── -->
       <article
-        class="flex bg-white p-4 space-x-4 items-start rounded shadow "
+        class="bg-white rounded-2xl relative shadow-md p-5 space-y-4 border border-slate-200 priority-high"
         data-testid="test-todo-card"
+        id="task"
       >
-        <label
-          for="checkbox"
-          data-testid="test-todo-complete-label"
-          class="text-xs"
-        >
-          <input
-            data-testid="test-todo-complete-toggle"
-            type="checkbox"
-            class="ml-auto mt-1"
-            id="checkbox"
-          />
-          Mark as completed
-        </label>
-        <div class="space-y-2">
-          <h2 class="font-medium" data-testid="test-todo-title">
-            Hng stage 0 task
-          </h2>
-          <p
-            class="text-gray-600 text-sm border-b border-slate-300 pb-4"
-            data-testid="test-todo-description"
-          >
-            Complete the Hng stage 0 task
-          </p>
-          <span
-            class="bg-blue-300 inline-block px-2 py-1 rounded-2xl text-xs"
-            data-testid="test-todo-priority"
-            >High</span
-          >
-          |
+        <!-- HEADER -->
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1 flex-1 min-w-0">
+            <h2
+              class="font-semibold text-lg text-slate-800"
+              data-testid="test-todo-title"
+              id="taskTitle"
+            >
+              HNG Stage 0 Task
+            </h2>
+
+            <!-- COLLAPSIBLE DESCRIPTION -->
+            <section
+              data-testid="test-todo-collapsible-section"
+              id="collapsibleSection"
+            >
+              <p
+                class="text-sm text-slate-500 transition-all"
+                data-testid="test-todo-description"
+                id="taskDescription"
+                style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;"
+              >
+                Complete the HNG Stage 0 task Lorem ipsum dolor sit amet consectetur adipisicing elit. Excepturi dolorem tempora, repudiandae modi porro ab accusamus quis pariatur eaque voluptas?
+              </p>
+            </section>
+
+            <button
+              role="button"
+              class="text-xs underline text-slate-400 hover:text-slate-600 transition"
+              id="colBtn"
+              data-testid="test-todo-expand-toggle"
+              aria-expanded="false"
+              aria-controls="collapsibleSection"
+            >
+              Read more
+            </button>
+          </div>
+
+          <div class="flex gap-2 flex-shrink-0">
+            <button
+              class="text-slate-500 hover:text-blue-500 transition"
+              data-testid="test-todo-edit-button"
+              aria-label="Edit task"
+              id="editBtn"
+              onclick="openEdit()"
+            >
+              <i class="fa fa-pen"></i>
+            </button>
+
+            <button
+              class="text-slate-500 hover:text-red-500 transition"
+              data-testid="test-todo-delete-button"
+              aria-label="Delete task"
+              onclick="deleteTask()"
+            >
+              <i class="fa fa-trash"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- META -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex items-center gap-1">
+            <span
+              class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full"
+              data-testid="test-todo-priority"
+              id="taskPriority"
+            >
+              High Priority
+            </span>
+            <span
+              class="w-2 h-2 rounded-full inline-block bg-red-500"
+              data-testid="test-todo-priority-indicator"
+              id="priorityDot"
+            ></span>
+          </div>
+
           <time
             datetime="2026-04-16"
-            class="text-xs text-slate-500"
+            class="text-slate-500"
             data-testid="test-todo-due-date"
-            >Due on April 16, 2026</time
-          >--
+            id="taskDueDate"
+          >
+            Due Apr 16, 2026
+          </time>
+
+          <span class="text-slate-400">•</span>
+
           <time
-            class="text-xs text-slate-500"
+            class="text-slate-500"
             data-testid="test-todo-time-remaining"
-            >Due in 5 days</time
+            id="dueTime"
+            aria-live="polite"
           >
-          <div data-testid="test-todo-tags" class="space-x-1" role="list">
-            <span>Tags: </span>
-            <span
-              class="bg-gray-400 rounded-full px-1.5 text-xs text-white"
-              data-testid="test-todo-tag-intern"
-              >intern</span
-            >
-            <span
-              class="bg-gray-400 rounded-full px-1.5 text-xs text-white"
-              data-testid="test-todo-tag-hng"
-              >hng</span
-            >
-            <span
-              class="bg-gray-400 rounded-full px-1.5 text-xs text-white"
-              data-testid="test-todo-tag-stage-0"
-              >stage-0</span
-            >
-          </div>
-          <p
-            class="text-yellow-500 font-medium text-xs text-right"
-            data-testid="test-todo-status"
+            Calculating…
+          </time>
+
+          <!-- Overdue indicator -->
+          <span
+            id="overdueIndicator"
+            data-testid="test-todo-overdue-indicator"
+            class="hidden text-xs font-semibold text-red-500 bg-red-100 px-2 py-0.5 rounded-full"
           >
-            Pending
-          </p>
+            Overdue
+          </span>
         </div>
-        <button
-          class="fa fa-trash"
-          data-testid="test-todo-delete-button"
-          onclick="alert('task deleted successfully')"
-          aria-label="Delete task"
-        ></button>
-        <button
-          class="fa fa-pen"
-          data-testid="test-todo-edit-button"
-          onclick="alert('task edited successfully')"
-          aria-label="Edit task"
-        ></button>
+
+        <!-- TAGS -->
+        <div
+          class="flex flex-wrap gap-2"
+          data-testid="test-todo-tags"
+          role="list"
+        >
+          <span class="text-xs text-slate-500 mr-1">Tags:</span>
+          <span class="bg-slate-200 px-2 py-1 rounded-full text-xs" role="listitem">intern</span>
+          <span class="bg-slate-200 px-2 py-1 rounded-full text-xs" role="listitem">hng</span>
+          <span class="bg-slate-200 px-2 py-1 rounded-full text-xs" role="listitem">stage-0</span>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="flex items-center justify-between pt-2 flex-wrap gap-2">
+          <label
+            class="flex items-center gap-2 text-sm text-slate-600"
+            data-testid="test-todo-complete-label"
+            for="checkbox"
+          >
+            <input
+              id="checkbox"
+              type="checkbox"
+              data-testid="test-todo-complete-toggle"
+              class="accent-green-500"
+            />
+            Mark as completed
+          </label>
+
+          <!-- STATUS CONTROL -->
+          <div class="relative">
+            <div class="flex items-center gap-1">
+              <p
+                class="text-yellow-500 font-medium text-xs flex items-center"
+                data-testid="test-todo-status"
+                id="statusDisplay"
+              >
+                Pending
+              </p>
+              <button
+                class="border ml-1 w-7 h-7 rounded-full text-xl flex justify-center items-center text-center"
+                id="statusBtn"
+                aria-label="Change status"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="statusControl"
+              >
+                <i class="fa fa-caret-down text-sm" id="statusCaret"></i>
+              </button>
+            </div>
+
+            <ul
+              role="listbox"
+              aria-label="Task status options"
+              class="text-black absolute right-0 bottom-9 shadow-2xl py-2 bg-white w-36 hidden rounded-xl border border-slate-100 z-10"
+              id="statusControl"
+              data-testid="test-todo-status-control"
+            >
+              <li class="p-2 hover:bg-slate-100 cursor-pointer text-sm" role="option" onclick="chooseStatus('Pending')">Pending</li>
+              <li class="p-2 hover:bg-slate-100 cursor-pointer text-sm" role="option" onclick="chooseStatus('In Progress')">In Progress</li>
+              <li class="p-2 hover:bg-slate-100 cursor-pointer text-sm" role="option" onclick="chooseStatus('Done')">Done</li>
+            </ul>
+          </div>
+        </div>
       </article>
+
+      <!-- ───── EDIT FORM ───── -->
+      <div
+        class="hidden bg-white rounded-2xl shadow-md p-5 space-y-4 border border-slate-200 mt-4"
+        id="editForm"
+        data-testid="test-todo-edit-form"
+        role="dialog"
+        aria-labelledby="editFormHeading"
+        aria-modal="true"
+      >
+        <h3 id="editFormHeading" class="font-semibold text-slate-700">Edit Task</h3>
+
+        <div>
+          <label for="formTitle" class="block text-sm text-slate-600 mb-1">Title</label>
+          <input
+            type="text"
+            placeholder="Title"
+            id="formTitle"
+            class="bg-slate-100 w-full block p-3 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            data-testid="test-todo-edit-title-input"
+          />
+        </div>
+
+        <div>
+          <label for="formDescription" class="block text-sm text-slate-600 mb-1">Description</label>
+          <textarea
+            id="formDescription"
+            class="bg-slate-100 rounded-lg w-full h-24 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            data-testid="test-todo-edit-description-input"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="formPriority" class="block text-sm text-slate-600 mb-1">Priority</label>
+          <select
+            id="formPriority"
+            class="block w-full p-3 bg-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            data-testid="test-todo-edit-priority-select"
+          >
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="formDate" class="block text-sm text-slate-600 mb-1">Due Date</label>
+          <input
+            type="date"
+            class="block p-3 bg-slate-100 w-full rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            id="formDate"
+            data-testid="test-todo-edit-due-date-input"
+          />
+        </div>
+
+        <div class="flex gap-3">
+          <button
+            class="flex-1 p-3 text-center border border-slate-300 w-full rounded-lg text-sm hover:bg-slate-50 transition"
+            data-testid="test-todo-cancel-button"
+            onclick="cancelEdit()"
+          >
+            Cancel
+          </button>
+          <button
+            class="flex-1 p-3 text-center bg-blue-500 text-white w-full rounded-lg text-sm hover:bg-blue-600 transition"
+            data-testid="test-todo-save-button"
+            onclick="saveEdit()"
+          >
+            Save Changes
+          </button>
+        </div>
+      </div>
     </div>
+
     <script>
-      let checkbox = document.getElementById("checkbox");
-      let status = document.querySelector('[data-testid="test-todo-status"]');
-      let title = document.querySelector('[data-testid="test-todo-title"]');
-      let timeRemaining = document.querySelector(
-        '[data-testid="test-todo-time-remaining"]'
-      );
-      let dueDate = new Date(
-        document.querySelector('[data-testid="test-todo-due-date"]').getAttribute("datetime")
-      );
-      if (dueDate < new Date()) {
-        timeRemaining.textContent = "overdue by " + Math.ceil((new Date() - dueDate) / (1000 * 60 * 60 * 24)) + " days";
-        timeRemaining.classList.add("text-red-500");
-      } else {
-      timeRemaining.textContent = `Due in ${Math.ceil((dueDate - new Date()) / (1000 * 60 * 60 * 24))} days`;
+      // ── State ──────────────────────────────────────────────
+      let taskState = {
+        title: "HNG Stage 0 Task",
+        description: "Complete the HNG Stage 0 task Lorem ipsum dolor sit amet consectetur adipisicing elit. Excepturi dolorem tempora, repudiandae modi porro ab accusamus quis pariatur eaque voluptas?",
+        priority: "high",
+        dueDate: "2026-04-16",
+        status: "Pending",
+        done: false,
+      };
+
+      // Snapshot for cancel
+      let prevState = { ...taskState };
+
+      // ── Element refs ───────────────────────────────────────
+      const checkbox         = document.getElementById("checkbox");
+      const statusDisplay    = document.getElementById("statusDisplay");
+      const taskTitleEl      = document.getElementById("taskTitle");
+      const taskDescEl       = document.getElementById("taskDescription");
+      const taskPriorityEl   = document.getElementById("taskPriority");
+      const taskDueDateEl    = document.getElementById("taskDueDate");
+      const dueTimeEl        = document.getElementById("dueTime");
+      const overdueIndicator = document.getElementById("overdueIndicator");
+      const priorityDot      = document.getElementById("priorityDot");
+      const statusControl    = document.getElementById("statusControl");
+      const statusBtn        = document.getElementById("statusBtn");
+      const taskCard         = document.getElementById("task");
+      const editFormEl       = document.getElementById("editForm");
+      const editBtnEl        = document.getElementById("editBtn");
+      const colBtn           = document.getElementById("colBtn");
+      const formTitle        = document.getElementById("formTitle");
+      const formDescription  = document.getElementById("formDescription");
+      const formPriority     = document.getElementById("formPriority");
+      const formDate         = document.getElementById("formDate");
+      let timerInterval      = null;
+      let expanded           = false;
+
+      // ── Init ───────────────────────────────────────────────
+      renderCard();
+      startTimer();
+
+      // ── Render ─────────────────────────────────────────────
+      function renderCard() {
+        taskTitleEl.textContent = taskState.title;
+        taskDescEl.textContent  = taskState.description;
+
+        // Priority label + dot + card accent
+        const priorityMap = {
+          high:   { label: "High Priority",   dot: "bg-red-500",    badge: "bg-red-100 text-red-700",    card: "priority-high"   },
+          medium: { label: "Medium Priority", dot: "bg-yellow-400", badge: "bg-yellow-100 text-yellow-700", card: "priority-medium" },
+          low:    { label: "Low Priority",    dot: "bg-green-500",  badge: "bg-green-100 text-green-700", card: "priority-low"    },
+        };
+        const p = priorityMap[taskState.priority] || priorityMap.high;
+        taskPriorityEl.textContent = p.label;
+        taskPriorityEl.className   = `px-3 py-1 rounded-full ${p.badge}`;
+        priorityDot.className      = `w-2 h-2 rounded-full inline-block ${p.dot}`;
+        taskCard.classList.remove("priority-high", "priority-medium", "priority-low");
+        taskCard.classList.add(p.card);
+
+        // Due date display
+        const d = new Date(taskState.dueDate + "T00:00:00");
+        taskDueDateEl.setAttribute("datetime", taskState.dueDate);
+        taskDueDateEl.textContent = "Due " + d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+        // Status display
+        applyStatus(taskState.status, false);
+
+        // Done visual
+        if (taskState.done) {
+          taskTitleEl.classList.add("line-through", "text-slate-400");
+          taskCard.classList.add("done-state");
+        } else {
+          taskTitleEl.classList.remove("line-through", "text-slate-400");
+          taskCard.classList.remove("done-state");
+        }
+
+        updateTime();
       }
 
-      setInterval(() => {
-        if (!checkbox.checked) {
-          let now = new Date();
-          if (dueDate < now) {
-            timeRemaining.textContent = "overdue by " + Math.ceil((now - dueDate) / (1000 * 60 * 60 * 24)) + " days";
-            timeRemaining.classList.add("text-red-500");
-          } else {
-            timeRemaining.textContent = `Due in ${Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24))} days`;
-          }
-        }
-      }, 60000);
+      // ── Time ───────────────────────────────────────────────
+      function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(updateTime, 30000);
+      }
 
-      checkbox.addEventListener("click", () => {
-        if (checkbox.checked) {
-          status.textContent = "Done";
-          status.classList.remove("text-yellow-500");
-          status.classList.add("text-green-500");
-          title.classList.add("line-through", "text-gray-500");
+      function updateTime() {
+        if (taskState.done) {
+          dueTimeEl.textContent = "Completed";
+          overdueIndicator.classList.add("hidden");
+          taskCard.classList.remove("overdue");
+          return;
+        }
+        const now  = new Date();
+        const due  = new Date(taskState.dueDate + "T23:59:59");
+        const diff = due - now; // ms
+
+        if (diff < 0) {
+          const absDiff  = Math.abs(diff);
+          const days     = Math.floor(absDiff / 86400000);
+          const hours    = Math.floor((absDiff % 86400000) / 3600000);
+          const minutes  = Math.floor((absDiff % 3600000)  / 60000);
+          let txt;
+          if (days > 0)        txt = `Overdue by ${days} day${days !== 1 ? "s" : ""}`;
+          else if (hours > 0)  txt = `Overdue by ${hours} hour${hours !== 1 ? "s" : ""}`;
+          else                 txt = `Overdue by ${minutes} minute${minutes !== 1 ? "s" : ""}`;
+
+          dueTimeEl.textContent = txt;
+          dueTimeEl.classList.add("text-red-500");
+          dueTimeEl.classList.remove("text-slate-500");
+          overdueIndicator.classList.remove("hidden");
+          taskCard.classList.add("overdue");
         } else {
-          status.textContent = "Pending";
-          title.classList.remove("line-through", "text-gray-500");
-          status.classList.remove("text-green-500");
-          status.classList.add("text-yellow-500");
+          const days    = Math.floor(diff / 86400000);
+          const hours   = Math.floor((diff % 86400000) / 3600000);
+          const minutes = Math.floor((diff % 3600000)  / 60000);
+          let txt;
+          if (days > 0)        txt = `Due in ${days} day${days !== 1 ? "s" : ""}`;
+          else if (hours > 0)  txt = `Due in ${hours} hour${hours !== 1 ? "s" : ""}`;
+          else                 txt = `Due in ${minutes} minute${minutes !== 1 ? "s" : ""}`;
+
+          dueTimeEl.textContent = txt;
+          dueTimeEl.classList.remove("text-red-500");
+          dueTimeEl.classList.add("text-slate-500");
+          overdueIndicator.classList.add("hidden");
+          taskCard.classList.remove("overdue");
+        }
+      }
+
+      // ── Status ─────────────────────────────────────────────
+      function applyStatus(newStatus, updateCheckbox = true) {
+        taskState.status = newStatus;
+        statusDisplay.textContent = newStatus;
+
+        statusDisplay.className = "font-medium text-xs flex items-center";
+        if (newStatus === "Done") {
+          statusDisplay.classList.add("text-green-500");
+          taskState.done = true;
+          if (updateCheckbox) checkbox.checked = true;
+          taskTitleEl.classList.add("line-through", "text-slate-400");
+          taskCard.classList.add("done-state");
+          clearInterval(timerInterval);
+          dueTimeEl.textContent = "Completed";
+          overdueIndicator.classList.add("hidden");
+        } else if (newStatus === "In Progress") {
+          statusDisplay.classList.add("text-blue-500");
+          taskState.done = false;
+          if (updateCheckbox) checkbox.checked = false;
+          taskTitleEl.classList.remove("line-through", "text-slate-400");
+          taskCard.classList.remove("done-state");
+          startTimer();
+          updateTime();
+        } else {
+          statusDisplay.classList.add("text-yellow-500");
+          taskState.done = false;
+          if (updateCheckbox) checkbox.checked = false;
+          taskTitleEl.classList.remove("line-through", "text-slate-400");
+          taskCard.classList.remove("done-state");
+          startTimer();
+          updateTime();
+        }
+      }
+
+      function chooseStatus(s) {
+        applyStatus(s, true);
+        statusControl.classList.add("hidden");
+        statusBtn.setAttribute("aria-expanded", "false");
+      }
+
+      statusBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = !statusControl.classList.contains("hidden");
+        statusControl.classList.toggle("hidden");
+        statusBtn.setAttribute("aria-expanded", String(!isOpen));
+      });
+
+      document.addEventListener("click", () => {
+        statusControl.classList.add("hidden");
+        statusBtn.setAttribute("aria-expanded", "false");
+      });
+
+      // ── Checkbox ───────────────────────────────────────────
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+          applyStatus("Done", false);
+        } else {
+          applyStatus("Pending", false);
+        }
+      });
+
+      // ── Expand / Collapse ──────────────────────────────────
+      colBtn.addEventListener("click", () => {
+        expanded = !expanded;
+        if (expanded) {
+          taskDescEl.style.webkitLineClamp = "unset";
+          taskDescEl.style.display = "block";
+          taskDescEl.style.overflow = "visible";
+          colBtn.textContent = "Read less";
+          colBtn.setAttribute("aria-expanded", "true");
+        } else {
+          taskDescEl.style.display = "-webkit-box";
+          taskDescEl.style.webkitLineClamp = "2";
+          taskDescEl.style.overflow = "hidden";
+          colBtn.textContent = "Read more";
+          colBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // ── Edit Mode ──────────────────────────────────────────
+      function openEdit() {
+        prevState = { ...taskState };
+        formTitle.value       = taskState.title;
+        formDescription.value = taskState.description;
+        formPriority.value    = taskState.priority;
+        formDate.value        = taskState.dueDate;
+        taskCard.classList.add("hidden");
+        editFormEl.classList.remove("hidden");
+        formTitle.focus();
+      }
+
+      function saveEdit() {
+        taskState.title       = formTitle.value.trim() || taskState.title;
+        taskState.description = formDescription.value.trim() || taskState.description;
+        taskState.priority    = formPriority.value;
+        taskState.dueDate     = formDate.value || taskState.dueDate;
+        closeEdit();
+        renderCard();
+      }
+
+      function cancelEdit() {
+        taskState = { ...prevState };
+        closeEdit();
+      }
+
+      function closeEdit() {
+        editFormEl.classList.add("hidden");
+        taskCard.classList.remove("hidden");
+        editBtnEl.focus();
+      }
+
+      // ── Delete ─────────────────────────────────────────────
+      function deleteTask() {
+        if (confirm("Delete this task?")) {
+          taskCard.remove();
+          editFormEl.remove();
+        }
+      }
+
+      // ── Keyboard: close status dropdown on Escape ──────────
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          statusControl.classList.add("hidden");
+          statusBtn.setAttribute("aria-expanded", "false");
         }
       });
     </script>
